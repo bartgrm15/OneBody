@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101110">
+<title>ONEBODY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101110;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Arial;padding:24px 18px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:#b6f36b}
+.date{color:#999;font-size:13px}
+h2{font-size:20px;margin:25px 0 14px}
+.card{background:#1b1e1b;border:1px solid #303530;border-radius:18px;padding:20px;margin-bottom:15px}
+.muted{color:#999;font-size:13px}
+.calories{font-size:42px;font-weight:800;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.macro{background:#242824;padding:13px 8px;border-radius:13px;text-align:center}
+.macro strong{display:block;font-size:21px;margin-bottom:5px}
+.green{color:#b6f36b}
+input{width:100%;padding:14px;background:#242824;border:1px solid #3a403a;border-radius:10px;color:white;font-size:15px;margin:6px 0 12px}
+button{background:#b6f36b;color:#111;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:15px;width:100%;margin-top:8px}
+.food{padding:13px 0;border-bottom:1px solid #303530}
+.food:last-child{border:0}
+.food small{color:#999}
+.empty{color:#888;text-align:center;padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ONE<span>BODY</span></div>
+<div class="date" id="date"></div>
+</header>
+
+<div class="card">
+<div class="muted">CALORIE ASSUNTE OGGI</div>
+<div class="calories"><span id="kcal">0</span> <small class="muted">kcal</small></div>
+<div class="muted">Il tuo riepilogo nutrizionale</div>
+</div>
+
+<h2>Macronutrienti</h2>
+<div class="grid">
+<div class="macro"><strong class="green" id="protein">0 g</strong><small>Proteine</small></div>
+<div class="macro"><strong id="carbs">0 g</strong><small>Carboidrati</small></div>
+<div class="macro"><strong id="fat">0 g</strong><small>Grassi</small></div>
+</div>
+
+<h2>Aggiungi alimento</h2>
+<div class="card">
+<label class="muted">Nome alimento</label>
+<input id="name" placeholder="Es. Petto di pollo">
+<label class="muted">Calorie (kcal)</label>
+<input id="c" type="number" min="0" placeholder="165">
+<label class="muted">Proteine (g)</label>
+<input id="p" type="number" min="0" step="0.1" placeholder="31">
+<label class="muted">Carboidrati (g)</label>
+<input id="b" type="number" min="0" step="0.1" placeholder="0">
+<label class="muted">Grassi (g)</label>
+<input id="f" type="number" min="0" step="0.1" placeholder="3.6">
+<button onclick="addFood()">+ AGGIUNGI ALIMENTO</button>
+</div>
+
+<h2>Diario alimentare</h2>
+<div class="card" id="list"><div class="empty">Nessun alimento inserito</div></div>
+
+<script>
+const key='onebody-'+new Date().toLocaleDateString('en-CA');
+let foods=JSON.parse(localStorage.getItem(key)||'[]');
+document.getElementById('date').textContent=
+new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+
+function render(){
+let totals=foods.reduce((a,x)=>({
+k:a.k+x.c,p:a.p+x.p,b:a.b+x.b,f:a.f+x.f
+}),{k:0,p:0,b:0,f:0});
+document.getElementById('kcal').textContent=Math.round(totals.k);
+document.getElementById('protein').textContent=totals.p.toFixed(1)+' g';
+document.getElementById('carbs').textContent=totals.b.toFixed(1)+' g';
+document.getElementById('fat').textContent=totals.f.toFixed(1)+' g';
+document.getElementById('list').innerHTML=foods.length?foods.map((x,i)=>
+`<div class="food"><strong>${escapeHTML(x.name)}</strong>
+<small><br>${x.c} kcal · P ${x.p}g · C ${x.b}g · G ${x.f}g</small>
+<button onclick="removeFood(${i})" style="width:auto;padding:7px 12px;font-size:12px">Elimina</button></div>`
+).join(''):'<div class="empty">Nessun alimento inserito</div>';
+localStorage.setItem(key,JSON.stringify(foods));
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function addFood(){
+let name=document.getElementById('name').value.trim();
+let c=Number(document.getElementById('c').value);
+let p=Number(document.getElementById('p').value);
+let b=Number(document.getElementById('b').value);
+let f=Number(document.getElementById('f').value);
+if(!name||['c','p','b','f'].some(id=>document.getElementById(id).value==='' )||[c,p,b,f].some(v=>!Number.isFinite(v)||v<0)){
+alert('Inserisci tutti i dati correttamente');return;
+}
+foods.push({name,c,p,b,f});
+['name','c','p','b','f'].forEach(id=>document.getElementById(id).value='');
+render();
+}
+function removeFood(i){foods.splice(i,1);render();}
+render();
+</script>
+</body>
+</html>
