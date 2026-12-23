@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -7,28 +8,42 @@
 <title>ONEBODY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101110;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Arial;padding:24px 18px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+body{margin:0;background:#101110;color:#f5f5f5;font-family:-apple-system,Arial,sans-serif;padding:22px 17px 45px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
 .logo{font-size:27px;font-weight:900;letter-spacing:2px}
-.logo span{color:#b6f36b}
-.date{color:#999;font-size:13px}
-h2{font-size:20px;margin:25px 0 14px}
-.card{background:#1b1e1b;border:1px solid #303530;border-radius:18px;padding:20px;margin-bottom:15px}
-.muted{color:#999;font-size:13px}
-.calories{font-size:42px;font-weight:800;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.macro{background:#242824;padding:13px 8px;border-radius:13px;text-align:center}
-.macro strong{display:block;font-size:21px;margin-bottom:5px}
-.green{color:#b6f36b}
-input{width:100%;padding:14px;background:#242824;border:1px solid #3a403a;border-radius:10px;color:white;font-size:15px;margin:6px 0 12px}
-button{background:#b6f36b;color:#111;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:15px;width:100%;margin-top:8px}
-.food{padding:13px 0;border-bottom:1px solid #303530}
+.logo span,.green{color:#b6f36b}
+.date{font-size:12px;color:#999}
+h2{font-size:19px;margin:25px 0 13px}
+h3{font-size:15px;margin:8px 0}
+.card{background:#1b1e1b;border:1px solid #303530;border-radius:17px;padding:17px;margin-bottom:13px}
+.muted{color:#999;font-size:12px}
+.calories{font-size:40px;font-weight:850;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.macro{background:#252925;padding:12px 5px;border-radius:12px;text-align:center}
+.macro strong{display:block;font-size:19px;margin-bottom:5px}
+.progress{height:6px;background:#343934;border-radius:8px;margin-top:8px;overflow:hidden}
+.progress div{height:100%;background:#b6f36b;width:0%}
+input,select{width:100%;padding:13px;background:#252925;border:1px solid #414741;border-radius:10px;color:white;font-size:15px;margin:7px 0 12px}
+button{background:#b6f36b;color:#111;border:0;border-radius:11px;padding:13px;font-weight:800;font-size:14px;width:100%;margin:5px 0;cursor:pointer}
+.secondary{background:#303630;color:white}
+.danger{background:#482b2b;color:#ffbaba}
+.food{padding:12px 0;border-bottom:1px solid #343934}
 .food:last-child{border:0}
 .food small{color:#999}
-.empty{color:#888;text-align:center;padding:20px 0}
+.food button{width:auto;padding:7px 10px;font-size:11px}
+.result{padding:12px;border-bottom:1px solid #343934;cursor:pointer}
+.result strong{display:block}
+.result small{color:#aaa}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hidden{display:none}
+.tag{color:#b6f36b;font-size:11px}
+.notice{color:#aaa;font-size:12px;line-height:1.5}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tabs button{margin:0}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">ONE<span>BODY</span></div>
 <div class="date" id="date"></div>
@@ -37,7 +52,8 @@ button{background:#b6f36b;color:#111;border:0;border-radius:12px;padding:15px;fo
 <div class="card">
 <div class="muted">CALORIE ASSUNTE OGGI</div>
 <div class="calories"><span id="kcal">0</span> <small class="muted">kcal</small></div>
-<div class="muted">Il tuo riepilogo nutrizionale</div>
+<div class="progress"><div id="kbar"></div></div>
+<p class="muted" id="goalText">Obiettivo: 2200 kcal</p>
 </div>
 
 <h2>Macronutrienti</h2>
@@ -47,62 +63,195 @@ button{background:#b6f36b;color:#111;border:0;border-radius:12px;padding:15px;fo
 <div class="macro"><strong id="fat">0 g</strong><small>Grassi</small></div>
 </div>
 
-<h2>Aggiungi alimento</h2>
+<h2>Diario alimentare</h2>
 <div class="card">
-<label class="muted">Nome alimento</label>
-<input id="name" placeholder="Es. Petto di pollo">
-<label class="muted">Calorie (kcal)</label>
-<input id="c" type="number" min="0" placeholder="165">
-<label class="muted">Proteine (g)</label>
-<input id="p" type="number" min="0" step="0.1" placeholder="31">
-<label class="muted">Carboidrati (g)</label>
-<input id="b" type="number" min="0" step="0.1" placeholder="0">
-<label class="muted">Grassi (g)</label>
-<input id="f" type="number" min="0" step="0.1" placeholder="3.6">
-<button onclick="addFood()">+ AGGIUNGI ALIMENTO</button>
+<div class="row"><strong>Colazione</strong><span id="breakfastTotal" class="tag">0 kcal</span></div>
+<div id="breakfast" class="notice">Nessun alimento</div>
+<div class="row"><strong>Pranzo</strong><span id="lunchTotal" class="tag">0 kcal</span></div>
+<div id="lunch" class="notice">Nessun alimento</div>
+<div class="row"><strong>Cena</strong><span id="dinnerTotal" class="tag">0 kcal</span></div>
+<div id="dinner" class="notice">Nessun alimento</div>
+<div class="row"><strong>Spuntini</strong><span id="snackTotal" class="tag">0 kcal</span></div>
+<div id="snack" class="notice">Nessun alimento</div>
 </div>
 
-<h2>Diario alimentare</h2>
-<div class="card" id="list"><div class="empty">Nessun alimento inserito</div></div>
+<h2>Cerca un alimento</h2>
+<div class="card">
+<div class="muted">DATABASE OPEN FOOD FACTS</div>
+<input id="search" placeholder="Es. Yogurt greco, pasta, pollo...">
+<button onclick="searchFood()">CERCA ALIMENTO</button>
+<div id="results"></div>
+</div>
+
+<h2>Alimento personalizzato</h2>
+<div class="card">
+<div class="muted">Crea il tuo alimento</div>
+<input id="customName" placeholder="Nome alimento">
+<input id="customK" type="number" min="0" placeholder="Calorie per 100 g">
+<input id="customP" type="number" min="0" step="0.1" placeholder="Proteine per 100 g">
+<input id="customC" type="number" min="0" step="0.1" placeholder="Carboidrati per 100 g">
+<input id="customF" type="number" min="0" step="0.1" placeholder="Grassi per 100 g">
+<button onclick="saveCustom()">SALVA ALIMENTO</button>
+</div>
+
+<h2>Aggiungi al diario</h2>
+<div class="card">
+<div id="selectedName" class="green">Nessun alimento selezionato</div>
+<div class="muted">Quantità in grammi</div>
+<input id="grams" type="number" min="1" value="100">
+<div class="muted">Seleziona il pasto</div>
+<select id="meal">
+<option value="breakfast">Colazione</option>
+<option value="lunch">Pranzo</option>
+<option value="dinner">Cena</option>
+<option value="snack">Spuntino</option>
+</select>
+<button onclick="addSelected()">AGGIUNGI AL DIARIO</button>
+</div>
+
+<h2>Micronutrienti</h2>
+<div class="card">
+<div class="muted">Valori registrati dagli alimenti che li riportano</div>
+<div id="micros" class="notice">Nessun dato disponibile.</div>
+</div>
+
+<h2>Alimenti salvati</h2>
+<div class="card" id="savedFoods">
+<div class="notice">Nessun alimento personalizzato.</div>
+</div>
+
+<p class="notice">ONEBODY – Personal Nutrition Tracker. I dati sono salvati localmente sul dispositivo. I valori nutrizionali dipendono dalla completezza delle schede alimentari.</p>
 
 <script>
-const key='onebody-'+new Date().toLocaleDateString('en-CA');
-let foods=JSON.parse(localStorage.getItem(key)||'[]');
+const DAY=new Date().toLocaleDateString('en-CA');
+const STORE='onebody-v2-'+DAY;
+const CUSTOM='onebody-custom-v2';
+let diary=JSON.parse(localStorage.getItem(STORE)||'[]');
+let custom=JSON.parse(localStorage.getItem(CUSTOM)||'[]');
+let selected=null;
+
 document.getElementById('date').textContent=
 new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 
+function num(v){return Number(v)||0}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
 function render(){
-let totals=foods.reduce((a,x)=>({
-k:a.k+x.c,p:a.p+x.p,b:a.b+x.b,f:a.f+x.f
-}),{k:0,p:0,b:0,f:0});
-document.getElementById('kcal').textContent=Math.round(totals.k);
-document.getElementById('protein').textContent=totals.p.toFixed(1)+' g';
-document.getElementById('carbs').textContent=totals.b.toFixed(1)+' g';
-document.getElementById('fat').textContent=totals.f.toFixed(1)+' g';
-document.getElementById('list').innerHTML=foods.length?foods.map((x,i)=>
-`<div class="food"><strong>${escapeHTML(x.name)}</strong>
-<small><br>${x.c} kcal · P ${x.p}g · C ${x.b}g · G ${x.f}g</small>
-<button onclick="removeFood(${i})" style="width:auto;padding:7px 12px;font-size:12px">Elimina</button></div>`
-).join(''):'<div class="empty">Nessun alimento inserito</div>';
-localStorage.setItem(key,JSON.stringify(foods));
+let t=diary.reduce((a,x)=>{
+a.k+=x.k;a.p+=x.p;a.c+=x.c;a.f+=x.f;
+for(let m in x.micro)a.micro[m]=(a.micro[m]||0)+x.micro[m];
+return a;
+},{k:0,p:0,c:0,f:0,micro:{}});
+document.getElementById('kcal').textContent=Math.round(t.k);
+document.getElementById('protein').textContent=t.p.toFixed(1)+' g';
+document.getElementById('carbs').textContent=t.c.toFixed(1)+' g';
+document.getElementById('fat').textContent=t.f.toFixed(1)+' g';
+document.getElementById('kbar').style.width=Math.min(100,t.k/2200*100)+'%';
+document.getElementById('goalText').textContent='Obiettivo indicativo: 2200 kcal';
+
+['breakfast','lunch','dinner','snack'].forEach(meal=>{
+let items=diary.filter(x=>x.meal===meal);
+document.getElementById(meal+'Total').textContent=Math.round(items.reduce((a,x)=>a+x.k,0))+' kcal';
+document.getElementById(meal).innerHTML=items.length?items.map(x=>
+'<div class="food"><strong>'+safe(x.name)+'</strong><br><small>'+x.grams+' g · '+Math.round(x.k)+' kcal</small></div>'
+).join(''):'<p class="notice">Nessun alimento</p>';
+});
+let microNames={fiber:'Fibre',sugars:'Zuccheri',salt:'Sale',sodium:'Sodio',calcium:'Calcio',iron:'Ferro',magnesium:'Magnesio',potassium:'Potassio',zinc:'Zinco',vitamin_c:'Vitamina C',vitamin_a:'Vitamina A'};
+let lines=Object.keys(microNames).filter(m=>t.micro[m]>0).map(m=>microNames[m]+': '+t.micro[m].toFixed(2)+' g');
+document.getElementById('micros').innerHTML=lines.length?lines.map(safe).join('<br>'):'Nessun dato disponibile per oggi.';
+localStorage.setItem(STORE,JSON.stringify(diary));
+renderCustom();
 }
-function escapeHTML(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function selectFood(food){
+selected=food;
+document.getElementById('selectedName').textContent=food.name;
+document.getElementById('grams').value=100;
+document.getElementById('selectedName').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function addFood(){
-let name=document.getElementById('name').value.trim();
-let c=Number(document.getElementById('c').value);
-let p=Number(document.getElementById('p').value);
-let b=Number(document.getElementById('b').value);
-let f=Number(document.getElementById('f').value);
-if(!name||['c','p','b','f'].some(id=>document.getElementById(id).value==='' )||[c,p,b,f].some(v=>!Number.isFinite(v)||v<0)){
-alert('Inserisci tutti i dati correttamente');return;
+
+async function searchFood(){
+let q=document.getElementById('search').value.trim();
+let box=document.getElementById('results');
+if(!q){alert('Scrivi il nome di un alimento');return}
+box.innerHTML='<p class="notice">Ricerca in corso...</p>';
+try{
+let url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&lc=it';
+let response=await fetch(url);
+if(!response.ok)throw Error('Errore di rete');
+let data=await response.json();
+let products=data.products||[];
+if(!products.length){box.innerHTML='<p class="notice">Nessun risultato. Prova un altro nome o crea un alimento personalizzato.</p>';return}
+box.innerHTML='';
+products.forEach(p=>{
+let n=p.product_name_it||p.product_name||p.generic_name||'Alimento';
+let nutr=p.nutriments||{};
+let food={
+name:n,
+k:num(nutr['energy-kcal_100g']),
+p:num(nutr.proteins_100g),
+c:num(nutr.carbohydrates_100g),
+f:num(nutr.fat_100g),
+micro:{
+fiber:num(nutr.fiber_100g),
+sugars:num(nutr.sugars_100g),
+salt:num(nutr.salt_100g),
+sodium:num(nutr.sodium_100g),
+calcium:num(nutr.calcium_100g),
+iron:num(nutr.iron_100g),
+magnesium:num(nutr.magnesium_100g),
+potassium:num(nutr.potassium_100g),
+zinc:num(nutr.zinc_100g),
+vitamin_c:num(nutr['vitamin-c_100g']),
+vitamin_a:num(nutr['vitamin-a_100g'])
 }
-foods.push({name,c,p,b,f});
-['name','c','p','b','f'].forEach(id=>document.getElementById(id).value='');
+};
+let div=document.createElement('div');
+div.className='result';
+div.innerHTML='<strong>'+safe(n)+'</strong><small>'+Math.round(food.k)+' kcal · P '+food.p+' g · C '+food.c+' g · G '+food.f+' g / 100 g</small>';
+div.onclick=()=>selectFood(food);
+box.appendChild(div);
+});
+}catch(e){
+box.innerHTML='<p class="notice">Ricerca non riuscita. Controlla la connessione oppure crea un alimento personalizzato.</p>';
+}
+}
+
+function saveCustom(){
+let name=document.getElementById('customName').value.trim();
+let ids=['customK','customP','customC','customF'];
+if(!name||ids.some(id=>document.getElementById(id).value==='')){alert('Compila tutti i campi');return}
+let food={name,k:num(customK.value),p:num(customP.value),c:num(customC.value),f:num(customF.value),micro:{}};
+custom.push(food);
+localStorage.setItem(CUSTOM,JSON.stringify(custom));
+selectFood(food);
+ids.concat(['customName']).forEach(id=>document.getElementById(id).value='');
+renderCustom();
+alert('Alimento salvato!');
+}
+
+function renderCustom(){
+let box=document.getElementById('savedFoods');
+box.innerHTML=custom.length?custom.map((x,i)=>
+'<div class="food"><strong>'+safe(x.name)+'</strong><br><small>'+x.k+' kcal / 100 g</small><br><button class="secondary" onclick="chooseCustom('+i+')">SELEZIONA</button> <button class="danger" onclick="deleteCustom('+i+')">ELIMINA</button></div>'
+).join(''):'<p class="notice">Nessun alimento personalizzato.</p>';
+}
+function chooseCustom(i){selectFood(custom[i])}
+function deleteCustom(i){custom.splice(i,1);localStorage.setItem(CUSTOM,JSON.stringify(custom));renderCustom()}
+
+function addSelected(){
+if(!selected){alert('Prima cerca o crea un alimento');return}
+let grams=num(document.getElementById('grams').value);
+if(grams<=0){alert('Inserisci una quantità valida');return}
+let factor=grams/100;
+diary.push({
+name:selected.name,grams,meal:document.getElementById('meal').value,
+k:selected.k*factor,p:selected.p*factor,c:selected.c*factor,f:selected.f*factor,
+micro:Object.fromEntries(Object.entries(selected.micro||{}).map(([k,v])=>[k,num(v)*factor]))
+});
 render();
+alert('Alimento aggiunto al diario!');
 }
-function removeFood(i){foods.splice(i,1);render();}
 render();
 </script>
 </body>
